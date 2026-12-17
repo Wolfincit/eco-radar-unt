@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05131d" />
+  <title>EcoRadar — Actualidad Ambiental</title>
+  <meta
+    name="description"
+    content="Actualidad ambiental, clima y reportes en tiempo real. Proyecto del curso de Ingeniería Ambiental — Universidad Nacional de Trujillo."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Escenario Atmosférico Dinámico (Parallax + Sol 24h al hacer scroll) -->
+  <div class="planet-stage" aria-hidden="true">
+    <div class="sky-backdrop" id="skyBackdrop"></div>
+    <div class="stars-layer" id="starsLayer"></div>
+
+    <div class="orbit-layer" id="orbitLayer">
+      <svg class="orbit-svg" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMin slice">
+        <path
+          d="M-120,350 Q720,60 1560,350"
+          fill="none"
+          stroke="rgba(125, 211, 252, 0.2)"
+          stroke-width="1.2"
+          stroke-dasharray="5 10"
+        />
+        <g id="nasaSatellite" transform="translate(980, 120)">
+          <rect x="-24" y="-5" width="16" height="10" rx="2" fill="#38bdf8" opacity="0.75" />
+          <rect x="8" y="-5" width="16" height="10" rx="2" fill="#38bdf8" opacity="0.75" />
+          <rect x="-6" y="-8" width="12" height="16" rx="3" fill="#e2f7f0" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="celestial-track">
+      <div class="celestial-orb" id="celestialOrb">
+        <div class="orb-halo"></div>
+        <div class="orb-core"></div>
+      </div>
+    </div>
+
+    <div class="clouds-layer clouds-left" id="cloudsLeft"></div>
+    <div class="clouds-layer clouds-right" id="cloudsRight"></div>
+
+    <canvas id="ambientCanvas" class="ambient-canvas"></canvas>
+
+    <!-- Horizonte con Aerogeneradores Parallax -->
+    <div class="horizon-layer" id="horizonLayer">
+      <svg class="horizon-svg" viewBox="0 0 1440 380" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="mountainFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(16, 68, 84, 0.68)" />
+            <stop offset="100%" stop-color="rgba(4, 18, 28, 0.96)" />
+          </linearGradient>
+          <linearGradient id="mountainNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(10, 46, 56, 0.88)" />
+            <stop offset="100%" stop-color="rgba(3, 13, 21, 0.99)" />
+          </linearGradient>
+          <linearGradient id="mastGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f0fdf9" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.7" />
+          </linearGradient>
+          <filter id="hubGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path
+          d="M0,255 Q200,175 410,230 T840,210 T1220,235 T1440,195 L1440,380 L0,380 Z"
+          fill="url(#mountainFar)"
+        />
+        <path
+          d="M0,305 Q260,245 530,290 T1040,268 T1440,292 L1440,380 L0,380 Z"
+          fill="url(#mountainNear)"
+        />
+
+        <!-- Aerogenerador 1 -->
+        <g transform="translate(215, 135)">
+          <path d="M-4.5,185 L-1.8,0 L1.8,0 L4.5,185 Z" fill="url(#mastGrad)" />
+          <g class="js-rotor" data-speed="1">
+            <path d="M0,0 C-5,-32 -3.5,-78 0,-102 C3.5,-78 5,-30 0,0 Z" fill="#f8fafc" />
+            <path d="M0,0 C-5,-32 -3.5,-78 0,-102 C3.5,-78 5,-30 0,0 Z" fill="#f8fafc" transform="rotate(120)" />
+            <path d="M0,0 C-5,-32 -3.5,-78 0,-102 C3.5,-78 5,-30 0,0 Z" fill="#f8fafc" transform="rotate(240)" />
+            <circle cx="0" cy="0" r="5.5" fill="#10b981" filter="url(#hubGlow)" />
+          </g>
+        </g>
+
+        <!-- Aerogenerador 2 -->
+        <g transform="translate(1110, 155) scale(0.86)">
+          <path d="M-4.5,175 L-1.8,0 L1.8,0 L4.5,175 Z" fill="url(#mastGrad)" />
+          <g class="js-rotor" data-speed="1.15">
+            <path d="M0,0 C-5,-32 -3.5,-78 0,-102 C3.5,-78 5,-30 0,0 Z" fill="#ecfdf5" />
+            <path d="M0,0 C-5,-32 -3.5,-78 0,-102 C3.5,-78 5,-30 0,0 Z" fill="#ecfdf5" transform="rotate(120)" />
+            <path d="M0,0 C-5,-32 -3.5,-78 0,-102 C3.5,-78 5,-30 0,0 Z" fill="#ecfdf5" transform="rotate(240)" />
+            <circle cx="0" cy="0" r="5.5" fill="#38bdf8" filter="url(#hubGlow)" />
+          </g>
+        </g>
+
+        <!-- Aerogenerador 3 -->
+        <g transform="translate(1285, 195) scale(0.62)" opacity="0.82">
+          <path d="M-4.5,160 L-1.8,0 L1.8,0 L4.5,160 Z" fill="url(#mastGrad)" />
+          <g class="js-rotor" data-speed="0.88">
+            <path d="M0,0 C-5,-32 -3.5,-78 0,-102 C3.5,-78 5,-30 0,0 Z" fill="#e0f2fe" />
+            <path d="M0,0 C-5,-32 -3.5,-78 0,-102 C3.5,-78 5,-30 0,0 Z" fill="#e0f2fe" transform="rotate(120)" />
+            <path d="M0,0 C-5,-32 -3.5,-78 0,-102 C3.5,-78 5,-30 0,0 Z" fill="#e0f2fe" transform="rotate(240)" />
+            <circle cx="0" cy="0" r="5" fill="#22d3ee" filter="url(#hubGlow)" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Ondas Oceánicas -->
+    <div class="ocean-layer" id="oceanLayer">
+      <svg class="ocean-svg" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <path
+          class="wave wave-1"
+          d="M0,96 C240,160 480,32 720,96 C960,160 1200,32 1440,96 L1440,220 L0,220 Z"
+          fill="rgba(14, 165, 233, 0.22)"
+        />
+        <path
+          class="wave wave-2"
+          d="M0,128 C280,68 520,175 800,115 C1060,60 1260,155 1440,112 L1440,220 L0,220 Z"
+          fill="rgba(16, 185, 129, 0.16)"
+        />
+      </svg>
+    </div>
+
+    <div class="readability-scrim"></div>
+  </div>
+
+  <!-- Barra fina de progreso -->
+  <div class="scroll-progress-bar" aria-hidden="true">
+    <div class="scroll-progress-fill" id="scrollProgressFill"></div>
+  </div>
+
+  <!-- Indicador Orgánico de Scroll: Tallo vivo + Hoja cayendo con el viento -->
+  <div class="leaf-scroll-rail" aria-hidden="true">
+    <svg class="leaf-rail-svg" viewBox="0 0 64 260" fill="none">
+      <!-- Rama guía sutil -->
+      <path
+        d="M32 10 C 26 70, 38 130, 32 190 C 28 220, 34 240, 32 250"
+        stroke="rgba(167, 243, 208, 0.2)"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+      <!-- Tallo verde que crece conforme bajas -->
+      <path
+        id="vineProgressPath"
+        d="M32 10 C 26 70, 38 130, 32 190 C 28 220, 34 240, 32 250"
+        stroke="url(#vineGrad)"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
+      <!-- Pequeño brote en la base -->
+      <circle cx="32" cy="250" r="3" fill="#34d399" opacity="0.65" />
+
+      <!-- Hoja viva que desciende y se mece con el scroll -->
+      <g id="fallingLeafGroup" transform="translate(32, 16)">
+        <path
+          d="M0,-14 C10,-8 13,4 0,15 C-13,4 -10,-8 0,-14 Z"
+          fill="url(#leafGrad)"
+          stroke="#a7f3d0"
+          stroke-width="0.9"
+        />
+        <path
+          d="M0,-11 L0,13 M0,-3 L5,1 M0,2 L-5,6"
+          stroke="rgba(4, 28, 22, 0.55)"
+          stroke-width="1"
+          stroke-linecap="round"
+        />
+      </g>
+
+      <defs>
+        <linearGradient id="vineGrad" x1="32" y1="10" x2="32" y2="250" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fde68a" />
+          <stop offset="50%" stop-color="#34d399" />
+          <stop offset="100%" stop-color="#38bdf8" />
+        </linearGradient>
+        <linearGradient id="leafGrad" x1="-10" y1="-12" x2="10" y2="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#6ee7b7" />
+          <stop offset="100%" stop-color="#059669" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- Barra de Navegación Limpia -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#primera-plana" class="brand">
+        <svg class="brand-leaf" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+          <path
+            d="M20 4C11 4 5 9 4 19C14 18 19 12 20 4Z"
+            fill="url(#brandLeafGrad)"
+            stroke="#a7f3d0"
+            stroke-width="1.2"
+          />
+          <path d="M5 19C9 15 13 11 18 6" stroke="#042f2e" stroke-width="1.3" stroke-linecap="round" />
+          <defs>
+            <linearGradient id="brandLeafGrad" x1="4" y1="19" x2="20" y2="4" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#10b981" />
+              <stop offset="100%" stop-color="#6ee7b7" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="brand-name">EcoRadar</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Secciones">
+        <a href="#primera-plana">Portada</a>
+        <a href="#edicion-viva">Noticias</a>
+        <a href="#videos-impacto">Videos</a>
+        <a href="#radar-nasa">Alertas</a>
+        <a href="#qr-mural">Código QR</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="editorial-main">
+    <!-- SECCIÓN 1: LÍNEA DE EDICIÓN DISCRETA + PORTADA PRINCIPAL -->
+    <section id="primera-plana" class="frontpage-section">
+      <div class="container">
+        <div class="edition-bar reveal-up">
+          <span class="edition-date" id="editionDate">Edición de hoy</span>
+          <span class="edition-weather" id="editionWeather">Trujillo · Cargando clima…</span>
+        </div>
+
+        <!-- PORTADA PRINCIPAL -->
+        <article class="hero-story reveal-up" id="heroStory">
+          <div class="hero-story-media">
+            <img
+              id="heroStoryImg"
+              src=""
+              alt="Noticia ambiental principal del día"
+            />
+            <div class="hero-story-overlay"></div>
+          </div>
+
+          <div class="hero-story-content">
+            <div class="hero-story-badges" id="heroStoryBadges">
+              <span class="badge badge-critico">Portada</span>
+            </div>
+            <h1 class="hero-story-title" id="heroStoryTitle">
+              Cargando la portada ambiental de hoy…
+            </h1>
+            <p class="hero-story-lead" id="heroStoryLead">
+              Actualizando reportes ambientales y noticias verificadas…
+            </p>
+            <div class="hero-story-meta" id="heroStoryMeta"></div>
+            <div class="hero-story-actions">
+              <button type="button" class="btn-primary" id="heroReadBtn">
+                Leer resumen completo
+              </button>
+              <a
+                id="heroSourceLink"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary"
+              >
+                Ir a la noticia original ↗
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Cinta de Último Minuto -->
+        <div class="ticker-bar reveal-up">
+          <span class="ticker-label">HOY</span>
+          <div class="ticker-track">
+            <div class="ticker-content" id="breakingTicker">
+              Cargando titulares del día…
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: PRIMERA PLANA — MOSAICO DE NOTICIAS -->
+    <section id="edicion-viva" class="editorial-section">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <div>
+            <h2 class="section-title">Noticias Ambientales</h2>
+          </div>
+          <div class="search-box">
+            <input
+              type="search"
+              id="newsSearchInput"
+              placeholder="Buscar tema, lugar o fenómeno…"
+              aria-label="Buscar noticias"
+            />
+          </div>
+        </div>
+
+        <div class="filter-bar reveal-up" id="categoryFilterBar">
+          <button class="filter-btn active" data-category="all" type="button">Todas</button>
+          <button class="filter-btn" data-category="critico" type="button">Alto impacto</button>
+          <button class="filter-btn" data-category="el-nino" type="button">Fenómeno del Niño</button>
+          <button class="filter-btn" data-category="ingenieria" type="button">Ingeniería Ambiental</button>
+          <button class="filter-btn" data-category="biodiversidad" type="button">Biodiversidad</button>
+          <button class="filter-btn" data-category="clima" type="button">Clima y Energía</button>
+          <button class="filter-btn" data-category="regional" type="button">Trujillo y Perú</button>
+        </div>
+
+        <div class="editorial-mosaic" id="editorialMosaic"></div>
+
+        <div class="load-more-wrap">
+          <button type="button" class="btn-secondary" id="loadMoreBtn" hidden>
+            Ver más noticias
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: VIDEOS -->
+    <section id="videos-impacto" class="editorial-section">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <div>
+            <h2 class="section-title">Videos y Reportajes</h2>
+          </div>
+        </div>
+
+        <div class="videos-grid" id="videosGrid"></div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: ALERTAS NATURALES EN CURSO (NASA) -->
+    <section id="radar-nasa" class="editorial-section">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <div>
+            <h2 class="section-title">Eventos Naturales en Curso</h2>
+          </div>
+          <div class="radar-status">
+            <span class="radar-ping"></span>
+            <span id="nasaCountLabel">Monitoreo satelital activo</span>
+          </div>
+        </div>
+
+        <div class="nasa-grid" id="nasaEventsGrid"></div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: CÓDIGO QR LIMPIO PARA EL PERIÓDICO MURAL -->
+    <section id="qr-mural" class="editorial-section qr-only-section">
+      <div class="container">
+        <div class="qr-card-clean reveal-up">
+          <div class="qr-preview-frame">
+            <img id="qrInlineImage" alt="Código QR hacia EcoRadar" width="176" height="176" />
+          </div>
+          <div class="qr-card-text">
+            <h2 class="section-title small">Escanea y comparte</h2>
+            <p class="panel-desc">
+              Código QR de acceso directo a esta edición en tiempo real para el periódico mural.
+            </p>
+            <div class="qr-btn-row">
+              <button type="button" class="btn-primary btn-sm" id="downloadQrBtn">Descargar QR</button>
+              <button type="button" class="btn-secondary btn-sm" id="copyUrlBtn">Copiar enlace</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PIE DE PÁGINA DISCRETO CON BIBLIOGRAFÍA Y CRÉDITOS DEL CURSO -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-biblio">
+        <span class="biblio-label">Fuentes y bibliografía:</span>
+        <div class="biblio-links" id="officialLinksList"></div>
+      </div>
+
+      <div class="footer-credits">
+        <span>Universidad Nacional de Trujillo · Escuela de Ingeniería Industrial</span>
+        <span>Ingeniería Ambiental (8vo Ciclo) · Dr. Ing. Jorge Enrique Medina Rodríguez</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE LECTURA DE NOTICIA -->
+  <div class="modal-backdrop" id="articleModal" hidden role="dialog" aria-modal="true" aria-labelledby="articleTitle">
+    <article class="article-modal-card">
+      <button type="button" class="modal-close" id="closeArticleModal" aria-label="Cerrar">✕</button>
+      <div class="article-hero-wrap">
+        <img id="articleImg" src="" alt="Imagen de la noticia" />
+        <div class="article-hero-fade"></div>
+        <div class="article-badges" id="articleBadges"></div>
+      </div>
+      <div class="article-body">
+        <h2 class="article-title" id="articleTitle"></h2>
+        <div class="article-meta" id="articleMeta"></div>
+        <div class="article-paragraphs" id="articleParagraphs"></div>
+        <div class="engineering-callout">
+          <span class="callout-label">Enfoque ambiental</span>
+          <p id="articleEngAngle"></p>
+        </div>
+        <div class="article-actions">
+          <a
+            id="articleExternalLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary"
+          >
+            Leer nota completa en la fuente ↗
+          </a>
+          <button type="button" class="btn-secondary" id="closeArticleBtn">Cerrar</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- MODAL DE VIDEO -->
+  <div class="modal-backdrop" id="videoModal" hidden role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+    <div class="video-modal-card">
+      <button type="button" class="modal-close" id="closeVideoModal" aria-label="Cerrar">✕</button>
+      <div class="video-frame-wrap">
+        <iframe
+          id="videoIframe"
+          src=""
+          title="Reproductor de video ambiental"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="video-modal-info">
+        <span class="video-modal-source" id="videoModalSource"></span>
+        <h3 class="modal-title" id="videoModalTitle"></h3>
+        <p class="panel-desc" id="videoModalDesc" style="margin-bottom:0;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
